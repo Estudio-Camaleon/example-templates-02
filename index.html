@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .glow-effect {
+        box-shadow: 0 0 40px rgba(37, 99, 235, 0.3);
+      }
+      .video-overlay {
+        background: rgba(15, 23, 42, 0.7);
+      }
+    </style>
+  </head>
+  <body class="bg-slate-900 text-white font-sans pt-16">
+    <nav
+      class="fixed top-0 left-0 w-full z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/50 px-6 py-4"
+    >
+      <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <div
+          id="brand-logo-container"
+          class="font-bold text-xl tracking-tight text-white flex items-center"
+        ></div>
+        <div id="nav-links" class="hidden sm:flex space-x-8"></div>
+      </div>
+    </nav>
+
+    <header
+      class="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden"
+    >
+      <video
+        id="hero-video"
+        class="absolute inset-0 w-full h-full object-cover"
+        autoplay
+        muted
+        loop
+        playsinline
+      >
+        <source id="hero-video-source" src="" type="video/mp4" />
+      </video>
+      <div class="absolute inset-0 video-overlay"></div>
+
+      <div class="relative z-10 text-center px-6">
+        <h1 id="hero-title" class="text-5xl md:text-7xl font-bold mb-6"></h1>
+        <p
+          id="hero-subtitle"
+          class="text-xl text-slate-300 mb-8 max-w-2xl mx-auto"
+        ></p>
+        <a
+          id="hero-cta"
+          href="#"
+          class="glow-effect inline-block bg-blue-600 hover:bg-blue-700 px-10 py-4 rounded-full font-bold transition-all"
+        ></a>
+      </div>
+    </header>
+
+    <main
+      id="sections-container"
+      class="py-20 max-w-6xl mx-auto px-6 space-y-24"
+    ></main>
+
+    <footer class="py-10 text-center border-t border-slate-800 text-slate-500">
+      <p id="footer-text"></p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script>
+      // 1. Inyección de Identidad de Marca en el Navbar
+      const logoContainer = document.getElementById("brand-logo-container");
+      if (config.business.logo && config.business.logo !== "") {
+        const customHeight = config.business.logoHeight || "h-8";
+        logoContainer.innerHTML = `<img src="${config.business.logo}" class="${customHeight}" alt="${config.business.name}">`;
+      } else {
+        logoContainer.innerHTML = config.business.name || "Empresa";
+      }
+
+      // 2. Inyección Dinámica de Links del Navbar
+      const navLinksContainer = document.getElementById("nav-links");
+      if (config.sections && navLinksContainer) {
+        navLinksContainer.innerHTML = config.sections
+          .map((sec) => {
+            // Traducción estética rápida de los identificadores de tipo
+            const label =
+              sec.type === "benefits"
+                ? "Beneficios"
+                : sec.type === "steps"
+                  ? "Proceso"
+                  : sec.title;
+            return `<a href="#${sec.type}" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">${label}</a>`;
+          })
+          .join("");
+      }
+
+      // 3. Inyección de Datos del Hero y Footer
+      document.getElementById("hero-title").textContent = config.hero.title;
+      document.getElementById("hero-subtitle").textContent =
+        config.hero.subtitle;
+      document.getElementById("hero-cta").textContent = config.hero.btnText;
+      document.getElementById("hero-video-source").src = config.hero.videoUrl;
+      document.getElementById("hero-video").load(); // Recompila el recurso del video inyectado
+      document.getElementById("footer-text").textContent = config.footer.text;
+
+      // 4. Inyección Dinámica de las Secciones Estructurales
+      const container = document.getElementById("sections-container");
+      config.sections.forEach((sec) => {
+        // Agregamos el id="${sec.type}" para habilitar el anclaje del navbar
+        let html = `<section id="${sec.type}" class="scroll-mt-24">
+                      <h2 class="text-4xl font-bold text-center mb-12">${sec.title}</h2>
+                      <div class="grid md:grid-cols-3 gap-8">`;
+
+        if (sec.type === "benefits") {
+          html += sec.items
+            .map(
+              (item) => `
+            <div class="p-8 bg-slate-800 rounded-xl border border-slate-700">
+                <h3 class="text-xl font-bold mb-2">${item.title}</h3>
+                <p class="text-slate-400">${item.desc}</p>
+            </div>`,
+            )
+            .join("");
+        } else if (sec.type === "steps") {
+          html += sec.items
+            .map(
+              (item) => `
+            <div class="text-center">
+                <div class="text-5xl font-bold text-blue-600 mb-4">${item.step}</div>
+                <h3 class="text-xl font-bold mb-2">${item.title}</h3>
+                <p class="text-slate-400">${item.desc}</p>
+            </div>`,
+            )
+            .join("");
+        }
+
+        html += `</div></section>`;
+        container.innerHTML += html;
+      });
+    </script>
+  </body>
+</html>
